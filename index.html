@@ -13,7 +13,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎮 GAME ARCADE</title>
-  <meta name="description" content="ブラウザですぐ遊べる無料ゲーム集。スネーク、戦略的〇×ゲーム、8x8ブロックパズル、地図記号クイズ、レトロ格闘ファイト、ゾンビ・ウォーズを公開中。スマートフォンのタッチ操作やPCのキーボードに対応し、ゲーム別ランキングも楽しめます。">
+  <meta name="description" content="小学生向けの無料ブラウザゲーム集。広告なし・登録不要で、ブラウザですぐ遊べます。スネーク、戦略的〇×ゲーム、8x8ブロックパズル、地図記号クイズ、レトロ格闘ファイト、ゾンビ・ウォーズ、まわるおすしキャッチ、コースづくりレースを公開中。スマートフォンのタッチ操作やPCのキーボードに対応し、ゲーム別ランキングも楽しめます。">
   <link rel="canonical" href="https://junpeimay-games.web.app/">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
@@ -74,7 +74,203 @@
       font-size: 0.85rem;
       color: #aaa;
     }
+    .faq {
+      max-width: 900px;
+      margin: 48px auto 0;
+      background: #16213e;
+      border: 2px solid #00ff88;
+      border-radius: 8px;
+      padding: 20px 24px;
+    }
+    .faq h2 {
+      font-size: 1.2rem;
+      font-weight: normal;
+      color: #00ff88;
+      margin-bottom: 16px;
+    }
+    .faq dt {
+      color: #00ff88;
+      margin-top: 14px;
+    }
+    .faq dd {
+      color: #ccc;
+      font-size: 0.9rem;
+      margin: 4px 0 0 0;
+      line-height: 1.6;
+    }
   </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "GAME ARCADE",
+      "url": "https://junpeimay-games.web.app/",
+      "description": "小学生向けの無料ブラウザゲーム集。広告なし・登録不要で、ブラウザですぐ遊べます。",
+      "inLanguage": "ja"
+    },
+    {
+      "@type": "ItemList",
+      "name": "ゲーム一覧",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "VideoGame",
+            "name": "スネークゲーム",
+            "url": "https://junpeimay-games.web.app/snake/",
+            "description": "矢印キー・WASD・スワイプでヘビを操作し、エサを食べて長くしていくクラシックなスネークゲーム。",
+            "genre": "Arcade",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "VideoGame",
+            "name": "戦略的〇×ゲーム",
+            "url": "https://junpeimay-games.web.app/tictactoe/",
+            "description": "相手の駒を1回だけ上書きできるルールが特徴の、CPUと対戦する3×3の思考型マルバツゲーム。",
+            "genre": "Strategy",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "VideoGame",
+            "name": "8x8ブロックパズル",
+            "url": "https://junpeimay-games.web.app/block-puzzle/",
+            "description": "8×8の盤面にブロックを配置して縦・横のラインをそろえて消すパズルゲーム。同時消しボーナス付き。",
+            "genre": "Puzzle",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "VideoGame",
+            "name": "まちの地図記号クイズ",
+            "url": "https://junpeimay-games.web.app/terrain-quest/",
+            "description": "地図の上に表示される地図記号を選び、その意味を4択クイズで当てる学習ゲーム。",
+            "genre": "Educational",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "VideoGame",
+            "name": "レトロ格闘ファイト",
+            "url": "https://junpeimay-games.web.app/retro-fight/",
+            "description": "ドット絵ファイターがパンチ・キック・ガードでCPUと対戦する、2ラウンド先取のレトロ格闘ゲーム。",
+            "genre": "Fighting",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "item": {
+            "@type": "VideoGame",
+            "name": "ゾンビ・ウォーズ",
+            "url": "https://junpeimay-games.web.app/zombie-wars/",
+            "description": "ナイフ・盾・銃の戦士を召喚してゾンビの巣を壊し、拠点を守る横視点の拠点攻防ストラテジー。",
+            "genre": "Strategy",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "item": {
+            "@type": "VideoGame",
+            "name": "まわるおすしキャッチ",
+            "url": "https://junpeimay-games.web.app/sushi-catch/",
+            "description": "回転寿司のレーンを流れるお寿司をタイミングよくキャッチする60秒のゲーム。コンボとフィーバーで高得点を狙う。",
+            "genre": "Arcade",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "item": {
+            "@type": "VideoGame",
+            "name": "コースづくりレース",
+            "url": "https://junpeimay-games.web.app/course-race/",
+            "description": "マス目に道を描いて自分だけのコースを作り、車を自動で走らせる、作って遊ぶレースゲーム。",
+            "genre": "Racing",
+            "gamePlatform": "Web browser",
+            "applicationCategory": "Game",
+            "inLanguage": "ja",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <main>
@@ -143,6 +339,19 @@
       </div>
     </a>
   </div>
+  <section class="faq">
+    <h2>保護者の方へ（よくある質問）</h2>
+    <dl>
+      <dt>Q. 料金はかかりますか？</dt>
+      <dd>すべてのゲームが無料です。課金要素もありません。</dd>
+      <dt>Q. 広告は表示されますか？</dt>
+      <dd>広告は一切表示しません。子どもが安心して遊べるよう、外部サイトへの誘導リンクも置いていません。</dd>
+      <dt>Q. 会員登録は必要ですか？</dt>
+      <dd>登録は不要で、ブラウザで開いてすぐ遊べます。ランキングにスコアを記録したい場合のみ、任意でGoogleログインを使います。</dd>
+      <dt>Q. 対象年齢は何歳くらいですか？</dt>
+      <dd>小学校低学年のお子さんを主な対象にしています。ルールがシンプルで、スマートフォンのタッチ操作でも遊べます。</dd>
+    </dl>
+  </section>
   </main>
 </body>
 </html>
