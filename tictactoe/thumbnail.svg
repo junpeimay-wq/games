@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#10152b"/>
+  <!-- Stars -->
+  <g fill="#ffd23f">
+    <rect x="286" y="146" width="28" height="8"/><rect x="296" y="136" width="8" height="28"/>
+    <rect x="886" y="116" width="28" height="8"/><rect x="896" y="106" width="8" height="28"/>
+    <rect x="916" y="486" width="28" height="8"/><rect x="926" y="476" width="8" height="28"/>
+  </g>
+  <!-- Board -->
+  <g>
+    <rect x="524" y="110" width="12" height="420" fill="#dfe6f2"/>
+    <rect x="664" y="110" width="12" height="420" fill="#dfe6f2"/>
+    <rect x="390" y="244" width="420" height="12" fill="#dfe6f2"/>
+    <rect x="390" y="384" width="420" height="12" fill="#dfe6f2"/>
+  </g>
+  <!-- Winning diagonal -->
+  <line x1="460" y1="180" x2="740" y2="460" stroke="#ffd23f" stroke-width="10"/>
+  <!-- Row 1: O X O -->
+  <g fill="none" stroke="#75e5ff" stroke-width="16">
+    <circle cx="460" cy="180" r="44"/>
+  </g>
+  <g stroke="#ff657a" stroke-width="16">
+    <line x1="566" y1="146" x2="634" y2="214"/>
+    <line x1="634" y1="146" x2="566" y2="214"/>
+  </g>
+  <g fill="none" stroke="#75e5ff" stroke-width="16">
+    <circle cx="740" cy="180" r="44"/>
+  </g>
+  <!-- Row 2: X O X -->
+  <g stroke="#ff657a" stroke-width="16">
+    <line x1="426" y1="286" x2="494" y2="354"/>
+    <line x1="494" y1="286" x2="426" y2="354"/>
+  </g>
+  <g fill="none" stroke="#75e5ff" stroke-width="16">
+    <circle cx="600" cy="320" r="44"/>
+  </g>
+  <g stroke="#ff657a" stroke-width="16">
+    <line x1="706" y1="286" x2="774" y2="354"/>
+    <line x1="774" y1="286" x2="706" y2="354"/>
+  </g>
+  <!-- Row 3: O X O -->
+  <g fill="none" stroke="#75e5ff" stroke-width="16">
+    <circle cx="460" cy="460" r="44"/>
+  </g>
+  <g stroke="#ff657a" stroke-width="16">
+    <line x1="566" y1="426" x2="634" y2="494"/>
+    <line x1="634" y1="426" x2="566" y2="494"/>
+  </g>
+  <g fill="none" stroke="#75e5ff" stroke-width="16">
+    <circle cx="740" cy="460" r="44"/>
+  </g>
+  <text x="600" y="632" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="44" fill="#75e5ff">まるばつゲーム</text>
+</svg>
