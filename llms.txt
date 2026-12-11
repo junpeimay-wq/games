@@ -59,3 +59,26 @@ GAME ARCADE は、小学校低学年の子ども向けに作られた、無料�
 ## ランキング
 - URL：https://junpeimay-games.web.app/ranking/
 - 説明：各ゲームのハイスコア・連勝数ランキングをまとめて見られるページです。
+
+## English summary
+
+GAME ARCADE is a collection of free browser games for young elementary-school children, built and run by a parent developer so that his own kids and their friends can play safely.
+
+- Price: every game is completely free.
+- Ads: none, ever.
+- Registration: not required. Open in a browser and play immediately. (Optional Google sign-in only to record ranking scores.)
+- Outbound links: the site does not link out to external sites.
+- Devices: smartphones (touch) and PCs (keyboard).
+- Rankings: each game has its own high-score ranking.
+
+Site URL: https://junpeimay-games.web.app/
+
+### Games
+- Snake — https://junpeimay-games.web.app/snake/ — classic snake game with arrow keys, WASD, or swipe.
+- Tic-Tac-Toe — https://junpeimay-games.web.app/tictactoe/ — 3x3 strategy game against the CPU where you can overwrite an opponent's piece once.
+- Block Puzzle — https://junpeimay-games.web.app/block-puzzle/ — place blocks on an 8x8 board and clear lines, with combo bonuses.
+- Map Symbol Quiz — https://junpeimay-games.web.app/terrain-quest/ — four-choice quiz about Japanese map symbols (educational, Japan-specific).
+- Retro Fight — https://junpeimay-games.web.app/retro-fight/ — pixel-art fighting game against the CPU, best of three rounds.
+- Zombie Wars — https://junpeimay-games.web.app/zombie-wars/ — side-view base-defense strategy: summon knife, shield, and gun fighters to destroy the zombie nest. Comic pixel art, no blood.
+- Sushi Catch — https://junpeimay-games.web.app/sushi-catch/ — 60-second game catching sushi on a conveyor belt, with combos and fever time.
+- Course Race — https://junpeimay-games.web.app/course-race/ — draw roads on a grid to build your own course, then watch your car drive it automatically.
