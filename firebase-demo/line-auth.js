@@ -102,10 +102,16 @@ export async function completeLineLogin(search = window.location.search) {
   storageRemove(sessionStorage, LINE_PENDING_KEY);
 
   const expectedState = record?.state || legacyState || null;
-  const nonce = record?.nonce || legacyNonce || null;
+  let nonce = record?.nonce || legacyNonce || null;
   let pending = record?.pending || legacyPending || null;
 
   const parsed = parseLineCallback(search, expectedState);
+  if (parsed.ok && !parsed.stateVerifiedLocally) {
+    // 保存記録が今回のログインのものではない（古い・別ブラウザ）。
+    // nonce/pendingは署名付きstateからWorkerが復元するので、ローカル値は捨てる。
+    nonce = null;
+    pending = null;
+  }
   if (!parsed.ok) {
     throw new Error(`LINEログインに失敗しました（${parsed.reason}）`);
   }
