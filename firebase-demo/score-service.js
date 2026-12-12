@@ -13,6 +13,8 @@ import {
   setDoc
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { logEvent } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js';
+import { isLineLoginConfigured } from './line-auth-config.js';
+import { startLineLogin } from './line-auth.js';
 import {
   GAME_LABELS,
   claimRankingPrompt,
@@ -98,10 +100,11 @@ function confirmAndSignIn(game, score) {
     dialog.innerHTML = `
       <h2>ランキングに記録しますか？</h2>
       <p>${GAME_LABELS[game]}の新しいハイスコアは <strong>${score.toLocaleString()}</strong> 点です。</p>
-      <p>記録にはGoogle認証が必要です。認証後、このスコアを自動で送信します。</p>
-      <p>スコアとGoogleプロフィールの表示名・画像は公開ランキングに表示されます。</p>
+      <p>記録にはログインが必要です。ログイン後、このスコアを自動で送信します。</p>
+      <p>スコアとプロフィールの表示名・画像は公開ランキングに表示されます。</p>
       <div class="score-consent-actions">
-        <button type="button" class="score-consent-accept">Google認証して記録</button>
+        <button type="button" class="score-consent-accept">Googleで記録</button>
+        ${isLineLoginConfigured() ? '<button type="button" class="score-consent-line">LINEで記録</button>' : ''}
         <button type="button" class="score-consent-cancel">今回は記録しない</button>
       </div>
       <p class="score-consent-error" role="alert"></p>
@@ -115,6 +118,11 @@ function confirmAndSignIn(game, score) {
     };
 
     dialog.querySelector('.score-consent-cancel').addEventListener('click', () => close(null));
+    // LINEログインは画面遷移を伴う。スコアを退避し、コールバック側で記録する。
+    dialog.querySelector('.score-consent-line')?.addEventListener('click', () => {
+      if (analytics) logEvent(analytics, 'line_login_start');
+      startLineLogin({ game, score });
+    });
     dialog.querySelector('.score-consent-accept').addEventListener('click', async (event) => {
       const button = event.currentTarget;
       button.disabled = true;
