@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINEログイン中… - GAME ARCADE</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #0f172a; color: #eee; font-family: sans-serif; text-align: center; }
+    main { padding: 24px; max-width: min(92vw, 440px); }
+    a { color: #00e5ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🎮 GAME ARCADE</h1>
+    <p id="line-callback-status" aria-live="polite">LINEログインを処理しています…</p>
+    <p><a href="/">アーケードへ戻る</a></p>
+  </main>
+  <script type="module">
+    import { completeLineLogin } from '/firebase-demo/line-auth.js';
+    import { recordHighScore, syncProfileAcrossScores } from '/firebase-demo/score-service.js';
+
+    const status = document.getElementById('line-callback-status');
+    try {
+      const { user, pending } = await completeLineLogin();
+      await syncProfileAcrossScores(user).catch((error) => console.error(error));
+      if (pending) {
+        status.textContent = 'ログインしました。スコアを記録しています…';
+        await recordHighScore(pending.game, pending.score).catch((error) => console.error(error));
+      }
+      status.textContent = 'ログインしました。戻ります…';
+      window.location.replace(pending?.returnTo || '/');
+    } catch (error) {
+      console.error('LINE login callback error:', error);
+      status.textContent = `${error.message}。上のリンクから戻って、もう一度お試しください。`;
+    }
+  </script>
+</body>
+</html>
