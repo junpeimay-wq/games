@@ -65,6 +65,13 @@
   cursor: wait;
 }
 
+.score-consent-actions .score-consent-line {
+  background: #06c755;
+  border-color: #06c755;
+  color: #fff;
+  font-weight: bold;
+}
+
 .score-consent-error {
   color: #ff6b6b;
 }
