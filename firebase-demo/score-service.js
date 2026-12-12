@@ -104,7 +104,7 @@ function confirmAndSignIn(game, score) {
       <p>スコアとプロフィールの表示名・画像は公開ランキングに表示されます。</p>
       <div class="score-consent-actions">
         <button type="button" class="score-consent-accept">Googleで記録</button>
-        ${isLineLoginConfigured() ? '<button type="button" class="score-consent-line">LINEで記録</button>' : ''}
+        ${isLineLoginConfigured() ? '<button type="button" class="score-consent-line"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#fff" d="M12 2C6.48 2 2 5.64 2 10.13c0 4.03 3.55 7.4 8.35 8.05.33.07.77.22.88.5.1.26.07.66.03.92l-.14.86c-.04.26-.2 1.01.88.55 1.09-.46 5.86-3.45 8-5.9C21.38 13.5 22 11.9 22 10.13 22 5.64 17.52 2 12 2z"/><text x="12" y="12.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" font-weight="bold" fill="#06c755">LINE</text></svg>LINEで記録</button>' : ''}
         <button type="button" class="score-consent-cancel">今回は記録しない</button>
       </div>
       <p class="score-consent-error" role="alert"></p>
