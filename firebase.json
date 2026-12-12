@@ -17,6 +17,15 @@
             "value": "application/xml; charset=utf-8"
           }
         ]
+      },
+      {
+        "source": "**/*.@(js|html)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
   },
