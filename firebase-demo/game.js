@@ -17,8 +17,11 @@ import { logEvent } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-an
 import { createAvatarElement } from './avatar.js';
 import { formatScore, rankScores } from './score-utils.js';
 import { getProfilePhotoURL, syncProfileAcrossScores } from './score-service.js';
+import { isLineLoginConfigured } from './line-auth-config.js';
+import { startLineLogin } from './line-auth.js';
 
 const loginBtn = document.getElementById('login-btn');
+const lineLoginBtn = document.getElementById('line-login-btn');
 const logoutBtn = document.getElementById('logout-btn');
 const userInfo = document.getElementById('user-info');
 const userAvatar = document.getElementById('user-avatar');
@@ -40,10 +43,12 @@ onAuthStateChanged(auth, (user) => {
     userName.textContent = user.displayName || user.email || 'プレイヤー';
     userInfo.classList.remove('hidden');
     loginBtn.classList.add('hidden');
+    lineLoginBtn.classList.add('hidden');
     logoutBtn.classList.remove('hidden');
   } else {
     userInfo.classList.add('hidden');
     loginBtn.classList.remove('hidden');
+    lineLoginBtn.classList.toggle('hidden', !isLineLoginConfigured());
     logoutBtn.classList.add('hidden');
   }
 });
@@ -62,6 +67,11 @@ loginBtn.addEventListener('click', async () => {
     console.error('Login error:', error);
     rankingStatus.textContent = `ログインエラー: ${error.message}`;
   }
+});
+
+lineLoginBtn.addEventListener('click', () => {
+  if (analytics) logEvent(analytics, 'line_login_start');
+  startLineLogin();
 });
 
 logoutBtn.addEventListener('click', async () => {
