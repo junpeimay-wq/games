@@ -9,6 +9,12 @@ export const LINE_PENDING_KEY = 'game-arcade-line-pending';
 export const LINE_AUTH_KEY = 'game-arcade-line-auth';
 export const LINE_AUTH_TTL_MS = 10 * 60 * 1000;
 
+// Workerが発行する署名付きstateは base64url(payload).base64url(signature) 形式。
+// フォールバックのランダムstateは16進64文字でドットを含まない。
+export function isSignedState(state) {
+  return typeof state === 'string' && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(state);
+}
+
 export function buildLineAuthorizeUrl({ channelId, redirectUri, state, nonce, botPrompt }) {
   if (!channelId) throw new Error('LINE channel id is not configured.');
   if (!state || !nonce) throw new Error('state and nonce are required.');
@@ -37,10 +43,16 @@ export function parseLineCallback(search, expectedState) {
   const state = params.get('state');
   if (!code) return { ok: false, reason: 'missing_code' };
   if (!state) return { ok: false, reason: 'state_mismatch' };
-  if (expectedState && state !== expectedState) {
-    return { ok: false, reason: 'state_mismatch' };
+  if (expectedState && state === expectedState) {
+    return { ok: true, code, state, stateVerifiedLocally: true };
   }
-  return { ok: true, code, state, stateVerifiedLocally: Boolean(expectedState) };
+  // Worker署名付きstate（payload.signature形式）は、保存記録が古い・別ブラウザの
+  // ものと食い違ってもここでは弾かず、Workerの署名検証に委ねる。
+  // 署名が不正ならWorkerが401を返す。署名なし（ランダム）stateの不一致は失敗。
+  if (isSignedState(state)) {
+    return { ok: true, code, state, stateVerifiedLocally: false };
+  }
+  return { ok: false, reason: 'state_mismatch' };
 }
 
 // ログイン開始時に保存する記録（localStorage 用、有効期限付き）。
