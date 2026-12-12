@@ -72,6 +72,20 @@ h2 {
   width: 18px;
   height: 18px;
 }
+.btn-line {
+  background: #06c755;
+  color: #fff;
+  border-color: #06c755;
+}
+.btn-line:hover {
+  background: #05a648;
+  color: #fff;
+}
+.btn-line .line-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
 
 .btn-logout {
   background: #16213e;
