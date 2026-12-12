@@ -7,6 +7,7 @@ import {
   decodePendingScore,
   encodeAuthRecord,
   encodePendingScore,
+  isSignedState,
   parseLineCallback,
   randomToken,
   sanitizeReturnTo
@@ -94,4 +95,19 @@ test('auth記録の往復・期限切れ・不正値の棄却', () => {
   assert.equal(decodeAuthRecord('not json', now), null);
   assert.equal(decodeAuthRecord('{"state":"s"}', now), null);
   assert.equal(decodeAuthRecord(null, now), null);
+});
+
+test('コールバック: 古い保存記録と食い違う署名付きstateはWorker検証に委ねる', () => {
+  const result = parseLineCallback('?code=abc&state=payload123.signature456', 'stale-state');
+  assert.deepEqual(result, {
+    ok: true, code: 'abc', state: 'payload123.signature456', stateVerifiedLocally: false
+  });
+});
+
+test('コールバック: 署名なしstateの不一致は失敗のまま', () => {
+  assert.equal(parseLineCallback('?code=abc&state=evil', 's1').ok, false);
+  assert.equal(isSignedState('a'.repeat(64)), false);
+  assert.equal(isSignedState('payload.signature'), true);
+  assert.equal(isSignedState(''), false);
+  assert.equal(isSignedState(null), false);
 });
