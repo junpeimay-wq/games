@@ -18,7 +18,7 @@ test('認可URLに必須パラメータとbot_promptが入る', () => {
     redirectUri: 'https://junpeimay-games.web.app/line-callback.html',
     state: 'state-abc',
     nonce: 'nonce-xyz',
-    botPrompt: 'normal'
+    botPrompt: 'aggressive'
   }));
   assert.equal(url.origin + url.pathname, 'https://access.line.me/oauth2/v2.1/authorize');
   assert.equal(url.searchParams.get('response_type'), 'code');
@@ -26,7 +26,7 @@ test('認可URLに必須パラメータとbot_promptが入る', () => {
   assert.equal(url.searchParams.get('scope'), 'profile openid');
   assert.equal(url.searchParams.get('state'), 'state-abc');
   assert.equal(url.searchParams.get('nonce'), 'nonce-xyz');
-  assert.equal(url.searchParams.get('bot_prompt'), 'normal');
+  assert.equal(url.searchParams.get('bot_prompt'), 'aggressive');
 });
 
 test('チャネルID未設定では認可URLを作らない', () => {
