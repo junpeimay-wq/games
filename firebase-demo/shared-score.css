@@ -66,10 +66,20 @@
 }
 
 .score-consent-actions .score-consent-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   background: #06c755;
   border-color: #06c755;
   color: #fff;
   font-weight: bold;
+}
+
+.score-consent-actions .line-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
 }
 
 .score-consent-error {
