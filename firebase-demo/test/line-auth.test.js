@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  LINE_AUTH_TTL_MS,
   buildLineAuthorizeUrl,
+  decodeAuthRecord,
   decodePendingScore,
+  encodeAuthRecord,
   encodePendingScore,
   parseLineCallback,
   randomToken,
@@ -33,12 +36,13 @@ test('チャネルID未設定では認可URLを作らない', () => {
 });
 
 test('コールバック: 正常系はcodeを返す', () => {
-  assert.deepEqual(parseLineCallback('?code=abc&state=s1', 's1'), { ok: true, code: 'abc' });
+  assert.deepEqual(parseLineCallback('?code=abc&state=s1', 's1'),
+    { ok: true, code: 'abc', state: 's1', stateVerifiedLocally: true });
 });
 
 test('コールバック: state不一致は失敗', () => {
   assert.equal(parseLineCallback('?code=abc&state=evil', 's1').ok, false);
-  assert.equal(parseLineCallback('?code=abc&state=s1', null).ok, false);
+  assert.equal(parseLineCallback('?code=abc', 's1').ok, false);
 });
 
 test('コールバック: errorパラメータは失敗', () => {
@@ -66,4 +70,28 @@ test('randomTokenは指定バイト数の16進文字列', () => {
   const token = randomToken((n) => new Uint8Array(n).fill(0xab));
   assert.equal(token.length, 64);
   assert.match(token, /^[0-9a-f]+$/);
+});
+
+test('コールバック: 保存が失われてもstateを返しWorker検証に委ねる', () => {
+  const result = parseLineCallback('?code=abc&state=signed.state', null);
+  assert.deepEqual(result, {
+    ok: true, code: 'abc', state: 'signed.state', stateVerifiedLocally: false
+  });
+  assert.equal(parseLineCallback('?code=abc', null).ok, false);
+});
+
+test('auth記録の往復・期限切れ・不正値の棄却', () => {
+  const now = 1700000000000;
+  const raw = encodeAuthRecord({
+    state: 'signed.state', nonce: 'nonce-1',
+    pending: { game: 'snake', score: 120, returnTo: '/snake/' }
+  }, now);
+  assert.deepEqual(decodeAuthRecord(raw, now + 1000), {
+    state: 'signed.state', nonce: 'nonce-1',
+    pending: { game: 'snake', score: 120, returnTo: '/snake/' }
+  });
+  assert.equal(decodeAuthRecord(raw, now + LINE_AUTH_TTL_MS + 1), null);
+  assert.equal(decodeAuthRecord('not json', now), null);
+  assert.equal(decodeAuthRecord('{"state":"s"}', now), null);
+  assert.equal(decodeAuthRecord(null, now), null);
 });
