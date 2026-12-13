@@ -56,6 +56,11 @@ GAME ARCADE は、小学校低学年の子ども向けに作られた、無料�
 - ジャンル：Racing
 - 説明：マス目に道を描いて自分だけのコースを作り、車を自動で走らせる、作って遊ぶレースゲーム。
 
+### ゆきだるまスノーボール
+- URL：https://junpeimay-games.web.app/snowball/
+- ジャンル：Arcade
+- 説明：雪の坂を転がる雪玉を左右ドラッグで操り、雪を集めて大きくする冬のゲーム。スターでボーナス、木や岩に当たると小さくなる。
+
 ## ランキング
 - URL：https://junpeimay-games.web.app/ranking/
 - 説明：各ゲームのハイスコア・連勝数ランキングをまとめて見られるページです。
@@ -82,3 +87,4 @@ Site URL: https://junpeimay-games.web.app/
 - Zombie Wars — https://junpeimay-games.web.app/zombie-wars/ — side-view base-defense strategy: summon knife, shield, and gun fighters to destroy the zombie nest. Comic pixel art, no blood.
 - Sushi Catch — https://junpeimay-games.web.app/sushi-catch/ — 60-second game catching sushi on a conveyor belt, with combos and fever time.
 - Course Race — https://junpeimay-games.web.app/course-race/ — draw roads on a grid to build your own course, then watch your car drive it automatically.
+- Snowman Snowball — https://junpeimay-games.web.app/snowball/ — steer a rolling snowball down a snowy slope, gather snow to grow, dodge trees and rocks.
