@@ -29,3 +29,36 @@ test('circle collision', () => {
   assert.equal(circlesHit(0, 0, 20, 10, 0, 20), true);
   assert.equal(circlesHit(0, 0, 20, 100, 0, 20), false);
 });
+
+import { GOAL_M, nextMilestone, milestonesCrossed, speedAtDistance, obstacleRateAt, spawnIntervalAt, meltRateAt } from '../logic.js';
+
+test('milestones and goal', () => {
+  assert.equal(GOAL_M, 500);
+  assert.equal(nextMilestone(0), 50);
+  assert.equal(nextMilestone(50), 100);
+  assert.equal(nextMilestone(499), 500);
+  assert.equal(nextMilestone(500), 750);
+  assert.deepEqual(milestonesCrossed(49, 101), [50, 100]);
+  assert.deepEqual(milestonesCrossed(100, 100), []);
+});
+test('difficulty rises with distance', () => {
+  assert.ok(speedAtDistance(300) > speedAtDistance(0));
+  assert.equal(speedAtDistance(10000), 460);
+  assert.ok(obstacleRateAt(300) > obstacleRateAt(0));
+  assert.equal(obstacleRateAt(10000), 0.55);
+  assert.ok(spawnIntervalAt(500) < spawnIntervalAt(0));
+  assert.equal(meltRateAt(100), 0);
+  assert.ok(meltRateAt(500) > meltRateAt(200));
+});
+test('hit shrink grows with distance, snow unchanged', () => {
+  assert.ok(applyHit(50, 'tree', 500) < applyHit(50, 'tree', 0));
+  assert.equal(applyHit(24, 'snow', 500), applyHit(24, 'snow', 0));
+});
+test('obstacles dominate late game', () => {
+  let snow = 0, obstacle = 0;
+  for (let i = 0; i < 1000; i++) {
+    const k = pickKind(() => i / 1000, 500);
+    if (k === 'snow') snow++; else if (k !== 'star') obstacle++;
+  }
+  assert.ok(obstacle > snow, `obstacle ${obstacle} snow ${snow}`);
+});

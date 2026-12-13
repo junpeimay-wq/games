@@ -3,7 +3,7 @@
 // 雪を集めて大きくする。木・岩で小さくなり、消えるか大木に当たると終了。
 // スコア = 距離 + 最大サイズ + スター。自己ベスト更新時のみランキング自動記録。
 import { loadHighScore, recordHighScore } from '../firebase-demo/score-service.js';
-import { FIELD, START_RADIUS, HAT_RADIUS, SCARF_RADIUS, speedAt, scoreFor, applyHit, isDead, pickKind, circlesHit } from './logic.js';
+import { FIELD, START_RADIUS, MAX_RADIUS, HAT_RADIUS, SCARF_RADIUS, GOAL_M, nextMilestone, milestonesCrossed, speedAtDistance, spawnIntervalAt, meltRateAt, scoreFor, applyHit, isDead, pickKind, circlesHit } from './logic.js';
 
 const W = FIELD.width, H = FIELD.height;
 const canvas = document.getElementById('c');
@@ -15,6 +15,8 @@ const statusEl = document.getElementById('status');
 const msgEl = document.getElementById('msg');
 
 const BEST_KEY = 'snowball-best-score';
+const BEST_DIST_KEY = 'snowball-best-distance';
+let bestDist = Number.parseInt(localStorage.getItem(BEST_DIST_KEY) || '0', 10) || 0;
 let best = Number.parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
 bestEl.textContent = best;
 loadHighScore('snowball').then((s) => {
@@ -37,32 +39,40 @@ const sounds = {
   star: () => { beep(880, 0.09); beep(1318, 0.12, 'sine', 0.05, 0.07); },
   hit: () => beep(150, 0.22, 'sawtooth', 0.06),
   end: () => { beep(523, 0.14); beep(392, 0.14, 'sine', 0.05, 0.14); beep(262, 0.28, 'sine', 0.05, 0.28); },
+  goal: () => { beep(659, 0.1); beep(880, 0.1, 'sine', 0.05, 0.09); beep(1175, 0.16, 'sine', 0.05, 0.18); },
 };
 
 let phase = 'title'; // title | play | end
 let elapsed = 0, distancePx = 0, starBonus = 0;
 let ballX = W / 2, targetX = W / 2, radius = START_RADIUS, maxRadius = START_RADIUS;
 let items = [], spawnTimer = 0, slowUntil = -1, shake = 0, recorded = false;
+let prevDistM = 0, goalCleared = false, banner = null, confetti = [];
 let flakes = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, v: 24 + Math.random() * 46 }));
 let effects = [];
 const keys = {};
 const ballY = () => H - 150;
-const score = () => scoreFor(distancePx / 50, maxRadius, starBonus);
+const distM = () => distancePx / 50;
+const score = () => scoreFor(distM(), maxRadius, starBonus);
 
 function reset() {
   elapsed = 0; distancePx = 0; starBonus = 0;
   ballX = targetX = W / 2; radius = maxRadius = START_RADIUS;
   items = []; spawnTimer = 0.5; slowUntil = -1; shake = 0; recorded = false; effects = [];
+  prevDistM = 0; goalCleared = false; banner = null; confetti = [];
 }
 function start() {
   reset(); phase = 'play';
-  msgEl.textContent = 'ドラッグで左右にうごかそう！';
+  msgEl.textContent = `ゴールは${GOAL_M}m！ ドラッグで左右にうごかそう！`;
   statusEl.textContent = 'プレイ中';
 }
 function end(reason) {
   phase = 'end'; sounds.end();
   const s = score();
-  msgEl.textContent = `スコア ${s}点！ タップでもう一回`;
+  const d = Math.floor(distM());
+  const next = nextMilestone(d);
+  const toBest = bestDist - d;
+  msgEl.textContent = `スコア ${s}点・${d}m！ ${next ? `つぎは${next}m` : ''}${toBest > 0 ? `（ベストまであと${toBest}m）` : ' ベスト更新！'} タップでもう一回`;
+  if (d > bestDist) { bestDist = d; localStorage.setItem(BEST_DIST_KEY, String(bestDist)); }
   statusEl.textContent = reason;
   if (s > best && !recorded) {
     recorded = true; best = s;
@@ -71,7 +81,7 @@ function end(reason) {
   }
 }
 function spawn() {
-  const kind = pickKind(Math.random, elapsed);
+  const kind = pickKind(Math.random, distM());
   const r = kind === 'bigtree' ? 46 : kind === 'tree' ? 30 : kind === 'rock' ? 24 : kind === 'star' ? 18 : 26;
   items.push({ kind, x: 36 + Math.random() * (W - 72), y: -60, r, hit: false });
 }
@@ -83,10 +93,26 @@ function update(dt) {
   if (keys.ArrowRight || keys.d) targetX += 380 * dt;
   targetX = Math.max(radius * 0.6, Math.min(W - radius * 0.6, targetX));
   ballX += (targetX - ballX) * Math.min(1, dt * 10);
-  const speed = speedAt(elapsed) * (elapsed < slowUntil ? 0.45 : 1);
+  const speed = speedAtDistance(distM()) * (elapsed < slowUntil ? 0.45 : 1);
   distancePx += speed * dt;
+  // とける（150m以降）: 雪を集め続けないと小さくなる
+  radius -= meltRateAt(distM()) * dt;
+  if (isDead(radius, null)) { end('とけて消えちゃった…'); }
+  // マイルストーン到達: お祝い＋少し大きくなる（スコア計算は変えない）
+  for (const m of milestonesCrossed(prevDistM, distM())) {
+    sounds.goal();
+    radius = Math.min(radius + 3, MAX_RADIUS); maxRadius = Math.max(maxRadius, radius);
+    const clear = m === GOAL_M && !goalCleared;
+    if (clear) goalCleared = true;
+    banner = { text: clear ? '🎉 ゆきだるま完成！' : `🚩 ${m}m とうたつ！`, sub: clear ? 'クリア！ そのままエンドレスで記録に挑戦' : 'ボーナスで少し大きくなった', life: 2.2 };
+    for (let i = 0; i < 36; i++) confetti.push({ x: Math.random() * W, y: -10 - Math.random() * 120, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 130, r: 3 + Math.random() * 4, color: ['#ff5da2', '#4dd8ff', '#ffd23f', '#3dffc8'][i % 4] });
+  }
+  prevDistM = distM();
+  if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+  for (const c of confetti) { c.x += c.vx * dt; c.y += c.vy * dt; }
+  confetti = confetti.filter((c) => c.y < H + 16);
   spawnTimer -= dt;
-  if (spawnTimer <= 0) { spawn(); spawnTimer = Math.max(0.42, 0.85 - elapsed * 0.004) * (0.75 + Math.random() * 0.5); }
+  if (spawnTimer <= 0) { spawn(); spawnTimer = spawnIntervalAt(distM()) * (0.75 + Math.random() * 0.5); }
   for (const it of items) {
     it.y += speed * dt;
     if (!it.hit && circlesHit(ballX, ballY(), radius, it.x, it.y, it.r, it.kind === 'snow' || it.kind === 'star' ? 0.95 : 0.72)) {
@@ -94,7 +120,7 @@ function update(dt) {
       if (it.kind === 'star') { starBonus += 300; sounds.star(); effects.push({ x: it.x, y: it.y, text: '+300', life: 0.9, color: '#ffd23f' }); }
       else if (it.kind === 'snow') sounds.snow();
       else { sounds.hit(); shake = 0.35; slowUntil = elapsed + 0.7; effects.push({ x: ballX, y: ballY() - radius, text: 'いたっ！', life: 0.8, color: '#ff6b6b' }); }
-      radius = applyHit(radius, it.kind);
+      radius = applyHit(radius, it.kind, distM());
       maxRadius = Math.max(maxRadius, radius);
       if (isDead(radius, it.kind)) { end(it.kind === 'bigtree' ? '大木にぶつかっちゃった…' : '雪玉が消えちゃった…'); }
     }
@@ -190,15 +216,52 @@ function draw() {
   for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
   ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
   for (const e of effects) { ctx.fillStyle = e.color; ctx.strokeStyle = 'rgba(38,50,56,.6)'; ctx.lineWidth = 4; ctx.strokeText(e.text, e.x, e.y); ctx.fillText(e.text, e.x, e.y); }
+  // ゴール表示（常時）: 次のマイルストーンまでの進み具合
+  if (phase === 'play') {
+    const d = distM(), next = nextMilestone(d);
+    ctx.fillStyle = 'rgba(20,40,70,.72)';
+    ctx.beginPath(); ctx.roundRect(12, 10, W - 24, 58, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(next ? `🚩 つぎのゴール ${next}m` : '🚩 エンドレス挑戦中', 24, 36);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillText(next ? `あと ${Math.max(0, Math.ceil(next - d))}m` : `${Math.floor(d)}m`, W - 24, 36);
+    // 進捗バー（前のマイルストーン→次）
+    const prev = next ? (d < 50 ? 0 : [50,100,200,300,400,500,750,1000,1500,2000].filter((m) => m < next).pop() || 0) : 0;
+    const ratio = next ? Math.min(1, (d - prev) / (next - prev)) : 1;
+    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    ctx.beginPath(); ctx.roundRect(24, 46, W - 48, 12, 6); ctx.fill();
+    ctx.fillStyle = '#3dffc8';
+    if (ratio > 0) { ctx.beginPath(); ctx.roundRect(24, 46, (W - 48) * ratio, 12, 6); ctx.fill(); }
+    ctx.fillStyle = 'rgba(20,40,70,.72)';
+    ctx.beginPath(); ctx.roundRect(12, 74, 250, 30, 10); ctx.fill();
+    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#bfe3ff';
+    const toBest = bestDist - Math.floor(d);
+    ctx.fillText(bestDist > 0 ? (toBest > 0 ? `ベスト ${bestDist}m まで あと${toBest}m` : '🏆 ベスト更新中！') : `ゴール ${GOAL_M}m でゆきだるま完成`, 24, 94);
+  }
+  for (const c of confetti) { ctx.fillStyle = c.color; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill(); }
+  if (banner && phase === 'play') {
+    ctx.fillStyle = 'rgba(20,40,70,.78)';
+    ctx.beginPath(); ctx.roundRect(36, 150, W - 72, 92, 16); ctx.fill();
+    ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 32px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(banner.text, W / 2, 196);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(banner.sub, W / 2, 226);
+  }
   if (phase === 'title') {
     ctx.fillStyle = 'rgba(20,40,70,.55)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 40px sans-serif';
     ctx.fillText('⛄ ゆきだるま', W / 2, 240);
     ctx.fillText('スノーボール', W / 2, 292);
     ctx.font = 'bold 21px sans-serif';
-    ctx.fillText('雪をあつめて 大きくなろう！', W / 2, 348);
+    ctx.fillText('雪をあつめて 大きくなろう！', W / 2, 340);
+    ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffd23f';
+    ctx.fillText(`🚩 ゴール ${GOAL_M}m でゆきだるま完成！`, W / 2, 378);
+    ctx.font = '17px sans-serif'; ctx.fillStyle = '#fff';
+    ctx.fillText('50m・100m・200m…と進むほど難しくなるよ', W / 2, 406);
+    if (bestDist > 0) ctx.fillText(`ベスト ${bestDist}m`, W / 2, 434);
     ctx.font = '19px sans-serif';
-    ctx.fillText('タップでスタート', W / 2, 398);
+    ctx.fillText('タップでスタート', W / 2, 472);
   } else if (phase === 'end') {
     ctx.fillStyle = 'rgba(20,40,70,.5)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 34px sans-serif';
@@ -206,8 +269,14 @@ function draw() {
     ctx.font = 'bold 30px sans-serif';
     ctx.fillText(`スコア ${score()} 点`, W / 2, 306);
     ctx.font = '19px sans-serif';
-    ctx.fillText(`${Math.floor(distancePx / 50)}m すすんだよ`, W / 2, 344);
-    ctx.fillText('タップでもう一回', W / 2, 392);
+    const dEnd = Math.floor(distM()), nextEnd = nextMilestone(dEnd);
+    ctx.fillText(`${dEnd}m すすんだよ${goalCleared ? '（クリア済み🎉）' : ''}`, W / 2, 340);
+    ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffd23f';
+    ctx.fillText(nextEnd ? `つぎの目標 🚩 ${nextEnd}m（あと${nextEnd - dEnd}m）` : 'エンドレス記録に挑戦中！', W / 2, 374);
+    ctx.font = '17px sans-serif'; ctx.fillStyle = '#fff';
+    ctx.fillText(bestDist > dEnd ? `ベスト ${bestDist}m まで あと${bestDist - dEnd}m` : '🏆 ベスト更新！', W / 2, 402);
+    ctx.font = '19px sans-serif';
+    ctx.fillText('タップでもう一回', W / 2, 440);
   }
   ctx.restore();
 }
