@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FDT7JTRCNE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FDT7JTRCNE');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⛄ ゆきだるまスノーボール - GAME ARCADE</title>
+  <meta name="description" content="雪の坂を転がる雪玉を左右ドラッグで操り、雪を集めて大きくする冬のゲーム。スターでボーナス、木や岩に当たると小さくなります。大きくなると帽子とマフラーが付きます。">
+  <link rel="canonical" href="https://junpeimay-games.web.app/snowball/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="96x96" href="../favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <script src="/pwa.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../firebase-demo/shared-score.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "ゆきだるまスノーボール",
+  "description": "雪の坂を転がる雪玉を操り、雪を集めて大きくする冬のゲーム。スターでボーナス、木や岩に当たると小さくなる。",
+  "url": "https://junpeimay-games.web.app/snowball/",
+  "genre": "Arcade",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "inLanguage": "ja"
+}
+  </script>
+</head>
+<body>
+  <main>
+  <h1>⛄ ゆきだるまスノーボール</h1>
+  <div id="info">スコア: <span id="score">0</span>　きょり: <span id="dist">0</span>m　ベスト: <span id="best">0</span></div>
+  <a class="ranking-link" href="../ranking/snowball.html">🏆 スコアランキング</a>
+  <p id="ranking-status" class="ranking-status" aria-live="polite"></p>
+  <p id="status" class="status" aria-live="polite">タイトル画面で待機中</p>
+  <canvas id="c" width="420" height="640"></canvas>
+  <div id="msg">タップでスタート</div>
+  <section class="game-guide" aria-labelledby="game-guide-title">
+    <h2 id="game-guide-title">遊び方</h2>
+    <p>雪の坂を転がる雪玉を、画面を左右にドラッグして操ります。雪の山に触れると雪玉が大きくなり、スターを取ると300点ボーナスで少し大きくなります。大きくなると帽子、もっと大きくなるとマフラーが付きます。</p>
+    <p>木や岩に当たると雪玉が小さくなって一瞬ゆっくりになります。雪玉が消えるほど小さくなるか、大きな木にぶつかるとおしまいです。進むほどスピードが上がります。</p>
+    <p>スコアは進んだ距離と、雪玉の最大の大きさと、スターのボーナスで決まります。PCでは左右の矢印キーでも操れます。</p>
+    <p>自己ベストは端末に保存され、自己ベストを更新したときはランキングに自動で記録されます（記録にはGoogleまたはLINEのログインが必要です。未ログインの場合は記録するかどうかを確認します）。</p>
+  </section>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

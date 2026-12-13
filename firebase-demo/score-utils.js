@@ -6,7 +6,8 @@ export const GAME_LABELS = {
   'retro-fight': 'レトロ格闘ファイト',
   'zombie-wars': 'ゾンビ・ウォーズ',
   'sushi-catch': 'まわるおすしキャッチ',
-  'course-race': 'コースづくりレース'
+  'course-race': 'コースづくりレース',
+  snowball: 'ゆきだるまスノーボール'
 };
 
 export function isNewHighScore(score, previousBest) {
