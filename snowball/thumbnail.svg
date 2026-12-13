@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#0e2238"/>
+  <polygon points="60,360 300,90 540,360" fill="#2b4d78"/>
+  <polygon points="660,360 920,70 1180,360" fill="#23456e"/>
+  <polygon points="238,162 300,90 362,162 322,148 300,168 276,146" fill="#eaf6ff"/>
+  <polygon points="856,150 920,70 984,150 942,134 920,156 896,132" fill="#eaf6ff"/>
+  <rect y="360" width="1200" height="315" fill="#eaf6ff"/>
+  <g fill="#1d6b45">
+    <polygon points="120,470 190,300 260,470"/><polygon points="140,400 190,270 240,400"/>
+    <polygon points="950,480 1030,290 1110,480"/><polygon points="975,405 1030,255 1085,405"/>
+  </g>
+  <rect x="180" y="460" width="20" height="46" fill="#6b4a2b"/>
+  <rect x="1019" y="470" width="22" height="50" fill="#6b4a2b"/>
+  <g fill="#ffffff">
+    <circle cx="150" cy="90" r="7"/><circle cx="420" cy="60" r="6"/><circle cx="700" cy="110" r="8"/>
+    <circle cx="1080" cy="80" r="6"/><circle cx="560" cy="150" r="5"/><circle cx="90" cy="220" r="5"/>
+    <circle cx="1130" cy="200" r="7"/><circle cx="820" cy="50" r="5"/>
+  </g>
+  <polygon points="880,180 898,228 948,230 908,260 922,308 880,280 838,308 852,260 812,230 862,228" fill="#ffd23f" stroke="#e09f00" stroke-width="5"/>
+  <ellipse cx="600" cy="590" rx="215" ry="42" fill="#bcd9f2"/>
+  <circle cx="600" cy="420" r="185" fill="#ffffff" stroke="#a9cdea" stroke-width="8"/>
+  <circle cx="535" cy="350" r="58" fill="#e8f5ff"/>
+  <circle cx="540" cy="405" r="17" fill="#263238"/>
+  <circle cx="662" cy="405" r="17" fill="#263238"/>
+  <polygon points="600,432 700,458 600,474" fill="#ff8c42"/>
+  <circle cx="492" cy="468" r="30" fill="#ff96aa" opacity="0.75"/>
+  <circle cx="708" cy="468" r="30" fill="#ff96aa" opacity="0.75"/>
+  <path d="M505 268 A110 110 0 0 1 695 268 Z" fill="#e63950"/>
+  <ellipse cx="600" cy="272" rx="150" ry="34" fill="#e63950"/>
+  <circle cx="700" cy="205" r="38" fill="#ffffff"/>
+  <ellipse cx="600" cy="575" rx="158" ry="40" fill="#e63950"/>
+  <rect x="682" y="578" width="56" height="92" fill="#e63950"/>
+  <rect x="682" y="630" width="56" height="20" fill="#ffd23f"/>
+</svg>
