@@ -27,7 +27,7 @@
     main{max-width:480px;margin:0 auto}
     h1{font-size:1.55rem;color:#fff6ea;margin-bottom:6px}
     .ranking-link{display:inline-block;color:#ffd9a8;margin-bottom:8px}
-    canvas{width:min(100%,420px);height:auto;display:block;margin:0 auto;border-radius:14px;touch-action:none}
+    canvas{width:min(100%,420px,calc((100svh - 128px)*390/667));height:auto;display:block;margin:0 auto;border-radius:14px;touch-action:none}
     .game-guide{text-align:left;margin:28px auto 0;background:#5d1717;border:1px solid #a93226;border-radius:8px;
       padding:16px 18px;line-height:1.7;font-size:0.9rem;color:#f7e8d0}
     .game-guide h2{color:#fff6ea;font-size:1rem;margin-bottom:8px}
@@ -416,12 +416,12 @@ function draw(){
   }
   ctx.globalAlpha=1;
   if(mode!=='title'){
-    ctx.fillStyle='rgba(255,251,243,.92)';rr(10,48,150,54,12);ctx.fill();
+    ctx.fillStyle='#fffbf3';rr(10,48,150,54,12);ctx.fill();
     ctx.strokeStyle='rgba(180,120,70,.5)';ctx.lineWidth=2;rr(10,48,150,54,12);ctx.stroke();
     ctx.fillStyle='#7a3b1e';ctx.font='bold 19px sans-serif';ctx.textAlign='left';
     ctx.fillText('たかさ '+height+' だん',20,73);
     ctx.font='bold 16px sans-serif';ctx.fillText('スコア '+score,20,95);
-    ctx.fillStyle='rgba(255,251,243,.92)';rr(W-112,48,102,30,10);ctx.fill();
+    ctx.fillStyle='#fffbf3';rr(W-112,48,102,30,10);ctx.fill();
     ctx.strokeStyle='rgba(180,120,70,.5)';rr(W-112,48,102,30,10);ctx.stroke();
     ctx.textAlign='right';ctx.font='bold 14px sans-serif';ctx.fillStyle='#a06a38';
     ctx.fillText('ベスト '+best,W-20,68);
@@ -440,27 +440,27 @@ function panel(y,h){
   ctx.strokeStyle='#c0392b';ctx.lineWidth=3;rr(28,y,W-56,h,20);ctx.stroke();
 }
 function drawTitle(){
-  drawMochi(W/2,BASE_Y-MOCHI_H/2+2,136,1);
-  drawMochi(W/2,BASE_Y-MOCHI_H*1.5+2,104,2);
-  drawMikan(W/2,BASE_Y-MOCHI_H*2-14);
-  panel(120,252);
+  drawMochi(W/2,BASE_Y-MOCHI_H/2+8,136,1);
+  drawMochi(W/2,BASE_Y-MOCHI_H*1.5+8,104,2);
+  drawMikan(W/2,BASE_Y-MOCHI_H*2-8);
+  panel(92,252);
   ctx.textAlign='center';
   ctx.fillStyle='#c0392b';ctx.font='bold 40px sans-serif';
-  ctx.fillText('もちつみ',W/2,182);
-  ctx.fillText('タワー',W/2,228);
+  ctx.fillText('もちつみ',W/2,154);
+  ctx.fillText('タワー',W/2,200);
   ctx.fillStyle='#7a3b1e';ctx.font='bold 17px sans-serif';
-  ctx.fillText('おててで はこぶ おもちを',W/2,268);
-  ctx.fillText('タップで おとして つみあげよう！',W/2,294);
+  ctx.fillText('おててで はこぶ おもちを',W/2,240);
+  ctx.fillText('タップで おとして つみあげよう！',W/2,266);
   ctx.font='15px sans-serif';ctx.fillStyle='#a06a38';
-  ctx.fillText('まんなかで「ぴったり！」ボーナス',W/2,322);
-  ctx.fillText('みかんは ころがりやすいよ🍊',W/2,344);
+  ctx.fillText('まんなかで「ぴったり！」ボーナス',W/2,294);
+  ctx.fillText('みかんは ころがりやすいよ🍊',W/2,316);
   const pulse=1+Math.sin(performance.now()/280)*.05;
-  ctx.save();ctx.translate(W/2,428);ctx.scale(pulse,pulse);
+  ctx.save();ctx.translate(W/2,398);ctx.scale(pulse,pulse);
   ctx.fillStyle='#c0392b';rr(-104,-27,208,54,27);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.fillText('タップでスタート',0,9);
   ctx.restore();
   if(best>0){ctx.fillStyle='#a06a38';ctx.font='bold 15px sans-serif';
-    ctx.fillText('ベストスコア '+best,W/2,392);}
+    ctx.fillText('ベストスコア '+best,W/2,362);}
 }
 function drawOver(){
   panel(196,236);
