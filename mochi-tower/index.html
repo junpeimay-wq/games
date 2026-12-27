@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FDT7JTRCNE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FDT7JTRCNE');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🍊 もちつみタワー - GAME ARCADE</title>
+  <meta name="description" content="両手で運ばれてくるおもちをタップで落として、鏡餅みたいに積み上げるゲーム。まんなかで落とすと「ぴったり！」ボーナス、5段目ごとにころがりやすいみかんが登場。ずれて積むとぐらぐら揺れて、重心が外れると崩れちゃいます。">
+  <link rel="canonical" href="https://junpeimay-games.web.app/mochi-tower/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="96x96" href="../favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <script src="/pwa.js" defer></script>
+  <link rel="stylesheet" href="../firebase-demo/shared-score.css">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{background:#7a1f1f;color:#fff6ea;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+         min-height:100svh;padding:16px 10px 40px;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+    main{max-width:480px;margin:0 auto}
+    h1{font-size:1.55rem;color:#fff6ea;margin-bottom:6px}
+    .ranking-link{display:inline-block;color:#ffd9a8;margin-bottom:8px}
+    canvas{width:min(100%,420px);height:auto;display:block;margin:0 auto;border-radius:14px;touch-action:none}
+    .game-guide{text-align:left;margin:28px auto 0;background:#5d1717;border:1px solid #a93226;border-radius:8px;
+      padding:16px 18px;line-height:1.7;font-size:0.9rem;color:#f7e8d0}
+    .game-guide h2{color:#fff6ea;font-size:1rem;margin-bottom:8px}
+    .back-link{display:inline-block;margin-top:20px;color:#ffd9a8}
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "もちつみタワー",
+  "description": "両手で運ばれてくるおもちをタップで落として積み上げるゲーム。5段目ごとにみかんが登場し、ずれて積むと揺れて崩れる。",
+  "url": "https://junpeimay-games.web.app/mochi-tower/",
+  "genre": "Arcade",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "inLanguage": "ja"
+}
+  </script>
+</head>
+<body>
+  <main>
+  <h1>🍊 もちつみタワー</h1>
+  <a class="ranking-link" href="../ranking/mochi-tower.html">🏆 スコアランキング</a>
+  <p id="ranking-status" class="ranking-status" aria-live="polite"></p>
+  <canvas id="c" width="390" height="667"></canvas>
+  <section class="game-guide" aria-labelledby="game-guide-title">
+    <h2 id="game-guide-title">遊び方</h2>
+    <p>着物の両手が、おもちを左右にゆらしながら運んできます。タップ（PCではスペースキー）で手を離して、おもちを三方（さんぼう）の上に落として積み上げよう。</p>
+    <p>まんなかで落とすと「ぴったり！」で50点ボーナス。少しずれても、もちはくっついてのってくれます。5段目ごとに登場するみかんは100点ボーナスだけど、ころがりやすくて、みかんの上はおもちもすべりやすいので注意。</p>
+    <p>ずれて積むほどタワーはぐらぐら揺れて、重心が土台から外れると崩れちゃいます。おもちが横にずるっと落ちてもおしまいです。高く積むほど運ぶ手のゆれが速くなるので、タイミングが大事です。</p>
+    <p>自己ベストは端末に保存され、自己ベストを更新したときはランキングに自動で記録されます（記録にはGoogleまたはLINEのログインが必要です。未ログインの場合は記録するかどうかを確認します）。</p>
+  </section>
+  <a class="back-link" href="../">← GAME ARCADE トップへ戻る</a>
+  </main>
+<script>
+"use strict";
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=390,H=667;
+// ---------- state ----------
+let mode='title';           // title | play | collapse | over
+let stack=[];               // {x,w,type,sq,sqV,tilt,tiltV,roll}
+let drop=null;              // {x,y,vx,vy,w,type,rot,vr,state,slipT}
+let bodies=[];              // collapse free bodies
+let swingT=0, swingAmp=80, swingSpeed=1.15, carrierX=W/2, carrierVX=0, releaseT=9;
+let camY=0, camTarget=0;
+let score=0, best=+(localStorage.getItem('mochiTowerBest')||0);
+let height=0, perfects=0, msg='', msgT=0, shake=0;
+let sway=0, swayV=0;              // tower wobble spring (radians-ish)
+let collapseT=0, particles=[];
+let nextType='mochi', time=0;
+const BASE_Y=548, MOCHI_H=40, CARRY_Y=126;
+let audio=null;
+function beep(f,d,type='sine',g=.12){try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audio.createOscillator(),gn=audio.createGain();
+  o.type=type;o.frequency.value=f;
+  gn.gain.setValueAtTime(g,audio.currentTime);
+  gn.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);
+  o.connect(gn).connect(audio.destination);o.start();o.stop(audio.currentTime+d);
+}catch(e){}}
+function piece(x,w,type){return{x,w,type,sq:0,sqV:0,tilt:0,tiltV:0,roll:0};}
+function reset(){
+  stack=[piece(W/2,136,'mochi')];
+  drop=null;bodies=[];height=1;score=0;perfects=0;sway=0;swayV=0;
+  camY=0;camTarget=0;swingT=Math.random()*6;nextType='mochi';particles=[];releaseT=9;
+  msg='タップで おとそう！';msgT=2.2;
+}
+function pieceW(){ return Math.max(70, 136 - height*4); }
+function topY(){ return BASE_Y - stack.length*MOCHI_H; }
+function mass(p){ return p.type==='mikan'?26:p.w; }
+// centre of mass of the tower and how much support margin is left
+function comInfo(){
+  let m=0,mx=0;
+  for(const p of stack){const mm=mass(p);m+=mm;mx+=mm*p.x;}
+  const com=mx/m, base=stack[0];
+  const margin=base.w*0.46-Math.abs(com-base.x);   // >0 stable
+  return{com,margin,dir:Math.sign(com-base.x)||1};
+}
+function tap(){
+  if(mode==='title'){ reset(); mode='play'; beep(660,.12); return; }
+  if(mode==='over'){ mode='title'; return; }
+  if(mode!=='play'||drop) return;
+  const type=nextType;
+  // inertia: the piece keeps part of the hands' sideways speed
+  drop={x:carrierX,y:CARRY_Y,vx:carrierVX*0.25,vy:0,
+        w:type==='mikan'?44:pieceW(),type,rot:0,vr:carrierVX*0.0006,state:'fall',slipT:0};
+  releaseT=0;
+  beep(880,.07,'sine',.05);
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tap();});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();tap();}});
+function land(){
+  const top=stack[stack.length-1];
+  const off=drop.x-top.x;
+  const impact=Math.min(1,drop.vy/900);
+  // support half-width: a mikan top is round, so it supports much less
+  const supportHalf=(top.type==='mikan'?16:top.w/2);
+  const catchLim=drop.type==='mikan'
+    ? supportHalf+14                                   // mikan must land near centre
+    : supportHalf+drop.w*0.34;                         // sticky mochi can overhang a bit
+  if(Math.abs(off)>catchLim){
+    // centre outside the support: it slides/rolls off instead of vanishing
+    drop.state=drop.type==='mikan'?'roll':'slip';
+    drop.slipT=0; drop.vy=0;
+    drop.vx=Math.sign(off)*(drop.type==='mikan'?70:26);
+    drop.vr=Math.sign(off)*(drop.type==='mikan'?3.2:1.1);
+    msg=drop.type==='mikan'?'ころころ…！':'ずるっ…！'; msgT=1.2;
+    beep(330,.25,'sine',.1);
+    return;
+  }
+  const perfect=Math.abs(off)<10;
+  const landedX=perfect?top.x:top.x+off*0.82;          // sticky: pulled slightly toward centre
+  const np=piece(landedX,drop.w,drop.type);
+  np.sqV=-impact*2.6;                                  // squash on landing
+  np.tiltV=off*0.004;
+  if(drop.type==='mikan')np.roll=off*0.02;
+  stack.push(np);
+  // squash propagates down the tower, weaker with depth
+  for(let i=stack.length-2;i>=0;i--){
+    stack[i].sqV-=impact*1.5*Math.pow(0.62,stack.length-1-i);
+    stack[i].tiltV+=off*0.0016*Math.pow(0.7,stack.length-1-i);
+  }
+  height=stack.length;
+  let pts=10;
+  if(drop.type==='mikan'){ pts=100; msg='🍊 みかん だいボーナス！ +100'; beep(1046,.25,'triangle',.16); setTimeout(()=>beep(1318,.3,'triangle',.16),110); }
+  else if(perfect){ pts=50; perfects++; msg='ぴったり！ +50'; beep(988,.2,'triangle',.15); }
+  else if(Math.abs(off)<26){ pts=25; msg='いいね！ +25'; beep(784,.15,'triangle',.12); }
+  else { msg='のった！ +10'; beep(587,.15,'triangle',.1); }
+  score+=pts; msgT=1.4;
+  swayV+=off*0.0018+drop.vx*0.00004;                   // wobble impulse from offset + inertia
+  shake=Math.min(4,impact*3);
+  burst(landedX, topY()+MOCHI_H, perfect||drop.type==='mikan'?22:10);
+  drop=null;
+  nextType=(height%5===4)?'mikan':'mochi';
+  swingSpeed=Math.min(2.0,1.15+height*0.045);
+  camTarget=Math.max(0,(stack.length-6)*MOCHI_H);
+  // centre of mass beyond the base support -> the whole tower topples
+  const ci=comInfo();
+  if(ci.margin<0) startCollapse(ci.dir);
+  else if(ci.margin<16){ msg='ぐらぐら…！'; msgT=1.2; }
+}
+function finishRun(){
+  if(score>best){ best=score; localStorage.setItem('mochiTowerBest',best);
+    if(window.__recordMochiScore)window.__recordMochiScore(best); }
+}
+function applyCloudBest(s){
+  if(Number.isInteger(s)&&s>best){ best=s; localStorage.setItem('mochiTowerBest',best); }
+}
+window.__mochiApplyCloudBest=applyCloudBest;
+function startCollapse(dir){
+  mode='collapse'; collapseT=0;
+  bodies=stack.map((p,i)=>({
+    x:p.x,y:BASE_Y-(i+1)*MOCHI_H+MOCHI_H/2,w:p.w,type:p.type,
+    vx:dir*(30+i*22)+(Math.random()-.5)*30, vy:-40-i*14,
+    rot:p.tilt, vr:dir*(0.6+i*0.35)}));
+  if(drop&&drop.state==='fall')bodies.push({x:drop.x,y:drop.y,w:drop.w,type:drop.type,
+    vx:drop.vx,vy:drop.vy,rot:drop.rot,vr:drop.vr});
+  stack=[]; drop=null;
+  beep(196,.5,'sine',.14);
+  finishRun();
+}
+function burst(x,y,n){
+  for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*160,vy:-Math.random()*140-30,
+    life:.7+Math.random()*.4,t:0,c:['#fff','#ffd9d9','#ffe9a8','#ffb7c5'][i%4],r:2+Math.random()*3});
+}
+// ---------- update ----------
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000); last=now; time+=dt;
+  const prevX=carrierX;
+  swingT+=dt*swingSpeed;
+  carrierX=W/2+Math.sin(swingT)*swingAmp;
+  carrierVX=dt>0?(carrierX-prevX)/dt:0;
+  releaseT+=dt;
+  camY+=(camTarget-camY)*Math.min(1,dt*4);
+  if(msgT>0)msgT-=dt;
+  shake*=Math.pow(.001,dt);
+  // tower sway: spring whose rest angle follows the centre-of-mass lean,
+  // softer (slower, bigger) as the tower grows
+  if(stack.length){
+    const ci=comInfo();
+    const leanRest=THREE_CLAMP((ci.com-stack[0].x)*0.0016,-0.09,0.09);
+    const k=Math.max(7,26-stack.length*1.1), c=1.5;
+    swayV+=(-k*(sway-leanRest)-c*swayV)*dt; sway+=swayV*dt;
+  }
+  // per-piece squash + tilt springs; tilt rest angle from offset vs piece below
+  stack.forEach((p,i)=>{
+    p.sqV+=(-190*p.sq-11*p.sqV)*dt; p.sq+=p.sqV*dt;
+    const below=i>0?stack[i-1].x:W/2;
+    const rest=THREE_CLAMP((p.x-below)*0.0011,-0.07,0.07);
+    p.tiltV+=(-60*(p.tilt-rest)-7*p.tiltV)*dt; p.tilt+=p.tiltV*dt;
+    if(p.type==='mikan')p.roll*=Math.pow(0.25,dt);   // rolling settles
+  });
+  if(drop&&mode==='play'){
+    if(drop.state==='fall'){
+      drop.vy+=1500*dt; drop.y+=drop.vy*dt;
+      drop.x+=drop.vx*dt; drop.vx*=Math.pow(0.4,dt); drop.rot+=drop.vr*dt;
+      const landY=topY()-(drop.type==='mikan'?22:MOCHI_H/2);
+      if(drop.y>=landY){ drop.y=landY; land(); }
+    }else{ // slip / roll off the top
+      drop.slipT+=dt;
+      const dir=Math.sign(drop.vx)||1;
+      drop.vx+=dir*(drop.type==='mikan'?260:150)*dt;  // accelerates as it leaves support
+      drop.x+=drop.vx*dt; drop.rot+=drop.vr*dt; drop.vr+=dir*2.2*dt;
+      if(drop.slipT>0.38){ drop.vy+=1500*dt; drop.y+=drop.vy*dt; }
+      if(drop.y>H+90){ drop=null; mode='collapse'; collapseT=0.9;  // slipped piece only; tower stays
+        finishRun(); }
+    }
+  }
+  if(mode==='collapse'){
+    collapseT+=dt;
+    for(const b of bodies){
+      b.vy+=1500*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.rot+=b.vr*dt;
+      const floor=H-46-camY-(b.type==='mikan'?20:MOCHI_H/2);
+      if(b.y>floor){ b.y=floor; b.vy*=-0.32; b.vx*=0.72; b.vr*=0.6; }  // soft bounce
+    }
+    if(collapseT>1.6)mode='over';
+  }
+  particles=particles.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;return p.t<p.life;});
+  draw();
+  requestAnimationFrame(frame);
+}
+function THREE_CLAMP(v,a,b){return Math.max(a,Math.min(b,v));}
+// ---------- drawing ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function drawMochi(x,y,w,seed,sq=0){
+  const h=MOCHI_H*(1+sq), ww=w*(1-sq*0.55);
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='rgba(120,60,40,.18)';
+  ctx.beginPath();ctx.ellipse(0,MOCHI_H/2-2,ww*.46,7,0,0,7);ctx.fill();
+  const g=ctx.createLinearGradient(0,-h/2,0,h/2);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fdf6ec');g.addColorStop(1,'#f0ddc4');
+  ctx.fillStyle=g;
+  ctx.beginPath();
+  ctx.moveTo(-ww/2,h/2-6);
+  ctx.bezierCurveTo(-ww/2,-h/2+2,-ww*.28,-h/2,0,-h/2);
+  ctx.bezierCurveTo(ww*.28,-h/2,ww/2,-h/2+2,ww/2,h/2-6);
+  ctx.bezierCurveTo(ww/2,h/2,ww*.3,h/2,0,h/2);
+  ctx.bezierCurveTo(-ww*.3,h/2,-ww/2,h/2,-ww/2,h/2-6);
+  ctx.fill();
+  ctx.strokeStyle='rgba(190,150,110,.55)';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.beginPath();ctx.ellipse(-ww*.18,-h*.26,ww*.2,5,-.15,0,7);ctx.fill();
+  ctx.fillStyle='rgba(220,190,150,.5)';
+  for(let i=0;i<5;i++){const px=((seed*37+i*53)%90-45)/100*ww,py=((seed*17+i*29)%40-20)/100*h;
+    ctx.beginPath();ctx.arc(px,py,1.6,0,7);ctx.fill();}
+  ctx.restore();
+}
+function drawMikan(x,y,rot=0){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  ctx.fillStyle='rgba(120,60,40,.18)';
+  ctx.beginPath();ctx.ellipse(0,20,20,5,0,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(-7,-8,4,0,0,24);
+  g.addColorStop(0,'#ffb347');g.addColorStop(1,'#f07d12');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,22,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(190,90,10,.6)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.5)';
+  ctx.beginPath();ctx.ellipse(-8,-9,7,4,-.6,0,7);ctx.fill();
+  ctx.strokeStyle='#5a7d2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(2,-27);ctx.stroke();
+  ctx.fillStyle='#6aa84f';
+  ctx.beginPath();ctx.ellipse(11,-26,10,4.5,-.5,0,7);ctx.fill();
+  ctx.restore();
+}
+// two hands in kimono sleeves carrying the piece in from the sides
+function drawHands(cx,cy,pieceHalf,open){
+  // open: 0 holding, 1 released (hands lifted away)
+  for(const s of[-1,1]){
+    const hx=cx+s*(pieceHalf+10+open*46), hy=cy+6-open*54;
+    const sx=cx+s*215, sy=18-open*30;                 // sleeve comes from top corner
+    // sleeve (kimono, deep red with white dots)
+    ctx.strokeStyle='#a93226';ctx.lineWidth=34;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(cx+s*150,cy-58,hx+s*16,hy-14);ctx.stroke();
+    ctx.strokeStyle='#c0392b';ctx.lineWidth=27;
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(cx+s*150,cy-58,hx+s*16,hy-14);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    for(let i=0;i<3;i++){const t=.25+i*.24;
+      const px=(1-t)*(1-t)*sx+2*(1-t)*t*(cx+s*150)+t*t*(hx+s*16);
+      const py=(1-t)*(1-t)*sy+2*(1-t)*t*(cy-58)+t*t*(hy-14);
+      ctx.beginPath();ctx.arc(px,py,3.4,0,7);ctx.fill();}
+    // cuff
+    ctx.fillStyle='#fff6ea';
+    ctx.beginPath();ctx.ellipse(hx+s*13,hy-11,13,10,s*.7,0,7);ctx.fill();
+    // palm
+    ctx.fillStyle='#ffd9b3';
+    ctx.beginPath();ctx.ellipse(hx,hy,15,13,s*.35,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(190,130,80,.55)';ctx.lineWidth=1.4;ctx.stroke();
+    // fingers curling over the front of the piece
+    ctx.fillStyle='#ffd9b3';
+    for(let f=0;f<3;f++){
+      const fx=hx-s*(9-f*2), fy=hy-9+f*9;
+      ctx.beginPath();ctx.ellipse(fx,fy,9.5,5.2,s*.25,0,7);ctx.fill();ctx.stroke();
+    }
+    // thumb underneath
+    ctx.beginPath();ctx.ellipse(hx-s*11,hy+13,9,5,-s*.4,0,7);ctx.fill();ctx.stroke();
+  }
+}
+function drawBackground(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#f7e8d0');g.addColorStop(.7,'#f3dcc0');g.addColorStop(1,'#eac9a2');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(160,110,70,.35)';ctx.lineWidth=3;
+  for(let x=0;x<=W;x+=78){ctx.beginPath();ctx.moveTo(x,64);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.lineWidth=2;
+  for(let y=64;y<H;y+=92){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#fff':'#c0392b';ctx.fillRect(i*39,0,39,34);}
+  ctx.fillStyle='#a93226';ctx.fillRect(0,34,W,5);
+  ctx.strokeStyle='#5d4037';ctx.lineWidth=5;ctx.beginPath();
+  ctx.moveTo(W+6,60);ctx.quadraticCurveTo(W-70,86,W-118,140);ctx.stroke();
+  ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W-58,88);ctx.quadraticCurveTo(W-84,112,W-80,146);ctx.stroke();
+  const blossoms=[[W-112,138],[W-80,148],[W-66,104],[W-128,116],[W-40,80]];
+  for(const[bx,by]of blossoms){
+    ctx.fillStyle='#f6a8c1';
+    for(let p=0;p<5;p++){const a=p/5*Math.PI*2;
+      ctx.beginPath();ctx.arc(bx+Math.cos(a)*6,by+Math.sin(a)*6,5.5,0,7);ctx.fill();}
+    ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(bx,by,3,0,7);ctx.fill();
+  }
+  ctx.fillStyle='#c98d5a';ctx.fillRect(0,H-46,W,46);
+  ctx.fillStyle='rgba(120,70,35,.35)';
+  for(let x=0;x<W;x+=64)ctx.fillRect(x,H-46,3,46);
+}
+function drawStand(){
+  const y=BASE_Y+camY;
+  ctx.fillStyle='#c0392b';
+  ctx.beginPath();ctx.moveTo(W/2-104,y+4);ctx.lineTo(W/2+104,y+4);ctx.lineTo(W/2+92,y+26);ctx.lineTo(W/2-92,y+26);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';
+  for(const dx of[-70,-24,24,70]){
+    ctx.beginPath();ctx.moveTo(W/2+dx-7,y+22);ctx.lineTo(W/2+dx+7,y+22);
+    ctx.lineTo(W/2+dx+3,y+40);ctx.lineTo(W/2+dx,y+33);ctx.lineTo(W/2+dx-3,y+40);ctx.closePath();ctx.fill();
+  }
+  const g=ctx.createLinearGradient(0,y,0,y+64);
+  g.addColorStop(0,'#e8b478');g.addColorStop(1,'#c98d5a');
+  ctx.fillStyle=g;
+  rr(W/2-96,y,192,16,4);ctx.fill();
+  rr(W/2-84,y+16,168,42,3);ctx.fill();
+  ctx.fillStyle='#8a5a30';
+  for(const dx of[-52,0,52]){rr(W/2+dx-17,y+24,34,26,12);ctx.fill();}
+  ctx.fillStyle='#a06a38';rr(W/2-96,y+58,192,10,3);ctx.fill();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  if(shake>.2)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  drawBackground();
+  drawStand();
+  // tower: sway propagates upward, upper layers move more and lag behind
+  const n=stack.length;
+  stack.forEach((p,i)=>{
+    const f=n>1?Math.pow((i+1)/n,1.5):0;
+    const dx=sway*150*f + Math.sin(time*2.1-i*0.55)*sway*36*f;
+    const y=BASE_Y-(i+1)*MOCHI_H+MOCHI_H/2+camY;
+    const ang=p.tilt+sway*0.55*f;
+    ctx.save();ctx.translate(p.x+dx,y);ctx.rotate(ang);ctx.translate(-(p.x+dx),-y);
+    if(p.type==='mikan')drawMikan(p.x+dx,y-4,p.roll+Math.sin(time*3)*p.roll*2);
+    else drawMochi(p.x+dx,y,p.w,i+1,p.sq);
+    ctx.restore();
+  });
+  // collapse bodies
+  for(const b of bodies){
+    ctx.save();ctx.translate(b.x,b.y+camY);ctx.rotate(b.rot);ctx.translate(-b.x,-(b.y+camY));
+    if(b.type==='mikan')drawMikan(b.x,b.y+camY);else drawMochi(b.x,b.y+camY,b.w,55);
+    ctx.restore();
+  }
+  // carried piece + hands
+  if(mode==='play'&&!drop){
+    const w=nextType==='mikan'?44:pieceW();
+    const bob=Math.sin(time*2.4)*2.5;
+    // faint drop guide
+    ctx.fillStyle='rgba(160,90,50,.32)';
+    for(let gy=CARRY_Y+42;gy<topY()+camY-8;gy+=26){ctx.beginPath();ctx.arc(carrierX,gy,2.4,0,7);ctx.fill();}
+    if(nextType==='mikan')drawMikan(carrierX,CARRY_Y+bob);else drawMochi(carrierX,CARRY_Y+bob,w,99);
+    drawHands(carrierX,CARRY_Y+bob,w/2,0);
+  }else if(mode==='play'&&drop&&releaseT<0.45){
+    // hands opening and lifting away right after release
+    const open=Math.min(1,releaseT/0.4);
+    drawHands(drop.x,CARRY_Y,drop.w/2,open);
+  }
+  if(drop){
+    ctx.save();ctx.translate(drop.x,drop.y+camY);ctx.rotate(drop.rot);ctx.translate(-drop.x,-(drop.y+camY));
+    if(drop.type==='mikan')drawMikan(drop.x,drop.y+camY);else drawMochi(drop.x,drop.y+camY,drop.w,77);
+    ctx.restore();
+  }
+  for(const p of particles){
+    ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.c;
+    ctx.beginPath();ctx.arc(p.x,p.y+camY,p.r,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(mode!=='title'){
+    ctx.fillStyle='rgba(255,251,243,.92)';rr(10,48,150,54,12);ctx.fill();
+    ctx.strokeStyle='rgba(180,120,70,.5)';ctx.lineWidth=2;rr(10,48,150,54,12);ctx.stroke();
+    ctx.fillStyle='#7a3b1e';ctx.font='bold 19px sans-serif';ctx.textAlign='left';
+    ctx.fillText('たかさ '+height+' だん',20,73);
+    ctx.font='bold 16px sans-serif';ctx.fillText('スコア '+score,20,95);
+    ctx.fillStyle='rgba(255,251,243,.92)';rr(W-112,48,102,30,10);ctx.fill();
+    ctx.strokeStyle='rgba(180,120,70,.5)';rr(W-112,48,102,30,10);ctx.stroke();
+    ctx.textAlign='right';ctx.font='bold 14px sans-serif';ctx.fillStyle='#a06a38';
+    ctx.fillText('ベスト '+best,W-20,68);
+    if(msgT>0){
+      ctx.textAlign='center';ctx.font='bold 26px sans-serif';
+      ctx.lineWidth=5;ctx.strokeStyle='rgba(255,251,243,.9)';
+      const my=212;ctx.strokeText(msg,W/2,my);ctx.fillStyle='#c0392b';ctx.fillText(msg,W/2,my);
+    }
+  }
+  ctx.restore();
+  if(mode==='title')drawTitle();
+  if(mode==='over')drawOver();
+}
+function panel(y,h){
+  ctx.fillStyle='rgba(255,251,243,.95)';rr(28,y,W-56,h,20);ctx.fill();
+  ctx.strokeStyle='#c0392b';ctx.lineWidth=3;rr(28,y,W-56,h,20);ctx.stroke();
+}
+function drawTitle(){
+  drawMochi(W/2,BASE_Y-MOCHI_H/2+2,136,1);
+  drawMochi(W/2,BASE_Y-MOCHI_H*1.5+2,104,2);
+  drawMikan(W/2,BASE_Y-MOCHI_H*2-14);
+  panel(120,252);
+  ctx.textAlign='center';
+  ctx.fillStyle='#c0392b';ctx.font='bold 40px sans-serif';
+  ctx.fillText('もちつみ',W/2,182);
+  ctx.fillText('タワー',W/2,228);
+  ctx.fillStyle='#7a3b1e';ctx.font='bold 17px sans-serif';
+  ctx.fillText('おててで はこぶ おもちを',W/2,268);
+  ctx.fillText('タップで おとして つみあげよう！',W/2,294);
+  ctx.font='15px sans-serif';ctx.fillStyle='#a06a38';
+  ctx.fillText('まんなかで「ぴったり！」ボーナス',W/2,322);
+  ctx.fillText('みかんは ころがりやすいよ🍊',W/2,344);
+  const pulse=1+Math.sin(performance.now()/280)*.05;
+  ctx.save();ctx.translate(W/2,428);ctx.scale(pulse,pulse);
+  ctx.fillStyle='#c0392b';rr(-104,-27,208,54,27);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.fillText('タップでスタート',0,9);
+  ctx.restore();
+  if(best>0){ctx.fillStyle='#a06a38';ctx.font='bold 15px sans-serif';
+    ctx.fillText('ベストスコア '+best,W/2,478);}
+}
+function drawOver(){
+  panel(196,236);
+  ctx.textAlign='center';
+  ctx.fillStyle='#c0392b';ctx.font='bold 34px sans-serif';
+  ctx.fillText('くずれちゃった！',W/2,256);
+  ctx.fillStyle='#7a3b1e';ctx.font='bold 21px sans-serif';
+  ctx.fillText('たかさ '+height+' だん',W/2,300);
+  ctx.fillText('スコア '+score,W/2,332);
+  ctx.font='16px sans-serif';ctx.fillStyle='#a06a38';
+  ctx.fillText('ぴったり '+perfects+' かい　ベスト '+best,W/2,362);
+  ctx.fillStyle='#c0392b';rr(W/2-104,382,208,46,23);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 21px sans-serif';
+  ctx.fillText('もういちど',W/2,412);
+}
+reset();mode='title';
+requestAnimationFrame(frame);
+// debug hook for automated QA
+window.__mochi={tap,get mode(){return mode},get height(){return height},get score(){return score},
+  get carrierX(){return carrierX},get stack(){return stack.map(p=>({x:p.x,w:p.w,type:p.type}))}};
+</script>
+<script type="module">
+  // ランキング連携（既存の score-service）。読み込めない環境でもゲーム本体は遊べるよう分離する。
+  try {
+    const { loadHighScore, recordHighScore } = await import('../firebase-demo/score-service.js');
+    window.__recordMochiScore = (score) => {
+      recordHighScore('mochi-tower', score).catch((e) => console.error('Mochi tower score record error:', e));
+    };
+    loadHighScore('mochi-tower').then((s) => {
+      if (s !== null && window.__mochiApplyCloudBest) window.__mochiApplyCloudBest(s);
+    }).catch((e) => console.error('Mochi tower cloud score error:', e));
+  } catch (e) {
+    console.warn('Ranking module unavailable:', e);
+  }
+</script>
+</body>
+</html>
