@@ -61,6 +61,11 @@ GAME ARCADE は、小学校低学年の子ども向けに作られた、無料�
 - ジャンル：Arcade
 - 説明：雪の坂を転がる雪玉を左右ドラッグで操り、雪を集めて大きくする冬のゲーム。スターでボーナス、木や岩に当たると小さくなる。
 
+### もちつみタワー
+- URL：https://junpeimay-games.web.app/mochi-tower/
+- ジャンル：Arcade
+- 説明：両手で運ばれてくるおもちをタップで落として鏡餅みたいに積み上げるゲーム。まんなかで「ぴったり！」ボーナス、5段目ごとにころがりやすいみかんが登場。ずれて積むと揺れて、重心が外れると崩れる。
+
 ## ランキング
 - URL：https://junpeimay-games.web.app/ranking/
 - 説明：各ゲームのハイスコア・連勝数ランキングをまとめて見られるページです。
@@ -88,3 +93,4 @@ Site URL: https://junpeimay-games.web.app/
 - Sushi Catch — https://junpeimay-games.web.app/sushi-catch/ — 60-second game catching sushi on a conveyor belt, with combos and fever time.
 - Course Race — https://junpeimay-games.web.app/course-race/ — draw roads on a grid to build your own course, then watch your car drive it automatically.
 - Snowman Snowball — https://junpeimay-games.web.app/snowball/ — steer a rolling snowball down a snowy slope, gather snow to grow, dodge trees and rocks.
+- Mochi Tower — https://junpeimay-games.web.app/mochi-tower/ — tap to drop mochi carried by two hands and stack them like kagami-mochi; a roll-prone mikan orange appears every fifth layer, and an off-center tower wobbles and topples.

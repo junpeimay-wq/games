@@ -33,6 +33,14 @@ test('registers course race as a score-capable game', () => {
   assert.equal(GAME_LABELS['course-race'], 'コースづくりレース');
 });
 
+test('registers snowball as a score-capable game', () => {
+  assert.equal(GAME_LABELS.snowball, 'ゆきだるまスノーボール');
+});
+
+test('registers mochi tower as a score-capable game', () => {
+  assert.equal(GAME_LABELS['mochi-tower'], 'もちつみタワー');
+});
+
 const validGrid = Array(8).fill('000000000000').join('/');
 
 test('accepts a valid course race course list', () => {

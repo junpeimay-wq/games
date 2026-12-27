@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#f7e8d0"/>
+  <g stroke="rgba(160,110,70,0.35)" stroke-width="4">
+    <path d="M150 60 V675 M300 60 V675 M450 60 V675 M750 60 V675 M900 60 V675 M1050 60 V675"/>
+    <path d="M0 240 H1200 M0 390 H1200 M0 540 H1200" stroke-width="3"/>
+  </g>
+  <g>
+    <rect x="0" y="0" width="100" height="52" fill="#c0392b"/><rect x="100" y="0" width="100" height="52" fill="#ffffff"/>
+    <rect x="200" y="0" width="100" height="52" fill="#c0392b"/><rect x="300" y="0" width="100" height="52" fill="#ffffff"/>
+    <rect x="400" y="0" width="100" height="52" fill="#c0392b"/><rect x="500" y="0" width="100" height="52" fill="#ffffff"/>
+    <rect x="600" y="0" width="100" height="52" fill="#c0392b"/><rect x="700" y="0" width="100" height="52" fill="#ffffff"/>
+    <rect x="800" y="0" width="100" height="52" fill="#c0392b"/><rect x="900" y="0" width="100" height="52" fill="#ffffff"/>
+    <rect x="1000" y="0" width="100" height="52" fill="#c0392b"/><rect x="1100" y="0" width="100" height="52" fill="#ffffff"/>
+    <rect y="52" width="1200" height="8" fill="#a93226"/>
+  </g>
+  <!-- plum branch -->
+  <path d="M1206 300 Q1110 320 1052 392" fill="none" stroke="#5d4037" stroke-width="9" stroke-linecap="round"/>
+  <g fill="#f6a8c1">
+    <circle cx="1042" cy="398" r="16"/><circle cx="1072" cy="368" r="14"/><circle cx="1112" cy="332" r="13"/>
+    <circle cx="1014" cy="372" r="12"/>
+  </g>
+  <g fill="#fff3b0">
+    <circle cx="1042" cy="398" r="6"/><circle cx="1072" cy="368" r="5"/><circle cx="1112" cy="332" r="5"/>
+    <circle cx="1014" cy="372" r="5"/>
+  </g>
+  <!-- floor -->
+  <rect y="596" width="1200" height="79" fill="#c98d5a"/>
+  <g fill="rgba(120,70,35,0.35)">
+    <rect x="150" y="596" width="5" height="79"/><rect x="400" y="596" width="5" height="79"/>
+    <rect x="650" y="596" width="5" height="79"/><rect x="900" y="596" width="5" height="79"/>
+  </g>
+  <ellipse cx="600" cy="600" rx="280" ry="22" fill="rgba(120,60,40,0.18)"/>
+  <!-- sanpo stand -->
+  <g>
+    <rect x="436" y="516" width="328" height="24" rx="6" fill="#e8b478"/>
+    <rect x="456" y="540" width="288" height="50" rx="5" fill="#d9a05f"/>
+    <g fill="#8a5a30">
+      <rect x="496" y="550" width="56" height="32" rx="15"/>
+      <rect x="572" y="550" width="56" height="32" rx="15"/>
+      <rect x="648" y="550" width="56" height="32" rx="15"/>
+    </g>
+    <rect x="436" y="590" width="328" height="13" rx="5" fill="#a06a38"/>
+    <polygon points="422,520 778,520 756,546 444,546" fill="#c0392b"/>
+    <g fill="#ffffff">
+      <polygon points="496,542 522,542 515,566 509,555 503,566"/>
+      <polygon points="572,542 598,542 591,566 585,555 579,566"/>
+      <polygon points="648,542 674,542 667,566 661,555 655,566"/>
+    </g>
+  </g>
+  <!-- mochi stack -->
+  <g stroke="rgba(190,150,110,0.7)" stroke-width="3">
+    <path d="M424 518 C424 448 500 422 600 422 C700 422 776 448 776 518 C776 531 696 538 600 538 C504 538 424 531 424 518 Z" fill="#fdf6ec"/>
+    <path d="M464 428 C464 368 526 346 600 346 C674 346 736 368 736 428 C736 439 670 444 600 444 C530 444 464 439 464 428 Z" fill="#ffffff"/>
+  </g>
+  <ellipse cx="522" cy="458" rx="52" ry="12" fill="rgba(255,255,255,0.9)"/>
+  <ellipse cx="542" cy="374" rx="40" ry="9" fill="rgba(255,255,255,0.9)"/>
+  <!-- mikan on the stack -->
+  <circle cx="600" cy="306" r="46" fill="#f68b1f" stroke="rgba(190,90,10,0.65)" stroke-width="3"/>
+  <ellipse cx="580" cy="286" rx="15" ry="9" fill="rgba(255,255,255,0.55)" transform="rotate(-32 580 286)"/>
+  <path d="M600 262 L605 248" stroke="#5a7d2a" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="630" cy="248" rx="23" ry="10" fill="#6aa84f" transform="rotate(-24 630 248)"/>
+  <!-- sleeves + hands carrying the next mochi in from the sides -->
+  <path d="M-10 196 Q180 190 330 232" fill="none" stroke="#a93226" stroke-width="66" stroke-linecap="round"/>
+  <path d="M-10 196 Q180 190 330 232" fill="none" stroke="#c0392b" stroke-width="50" stroke-linecap="round"/>
+  <path d="M1210 196 Q1020 190 870 232" fill="none" stroke="#a93226" stroke-width="66" stroke-linecap="round"/>
+  <path d="M1210 196 Q1020 190 870 232" fill="none" stroke="#c0392b" stroke-width="50" stroke-linecap="round"/>
+  <g fill="rgba(255,255,255,0.8)">
+    <circle cx="80" cy="194" r="7"/><circle cx="168" cy="196" r="7"/><circle cx="252" cy="210" r="7"/>
+    <circle cx="1120" cy="194" r="7"/><circle cx="1032" cy="196" r="7"/><circle cx="948" cy="210" r="7"/>
+  </g>
+  <ellipse cx="352" cy="238" rx="27" ry="20" fill="#fff6ea" transform="rotate(30 352 238)"/>
+  <ellipse cx="848" cy="238" rx="27" ry="20" fill="#fff6ea" transform="rotate(-30 848 238)"/>
+  <!-- carried mochi -->
+  <path d="M420 262 C420 202 500 180 600 180 C700 180 780 202 780 262 C780 274 700 280 600 280 C500 280 420 274 420 262 Z"
+        fill="#ffffff" stroke="rgba(190,150,110,0.7)" stroke-width="3"/>
+  <ellipse cx="516" cy="210" rx="50" ry="11" fill="rgba(255,255,255,0.95)"/>
+  <!-- drop guide dots -->
+  <g fill="rgba(160,90,50,0.4)">
+    <circle cx="600" cy="292" r="4"/>
+  </g>
+  <!-- hands gripping the carried mochi -->
+  <g fill="#ffd9b3" stroke="rgba(190,130,80,0.6)" stroke-width="3">
+    <ellipse cx="392" cy="248" rx="32" ry="28" transform="rotate(18 392 248)"/>
+    <ellipse cx="808" cy="248" rx="32" ry="28" transform="rotate(-18 808 248)"/>
+    <ellipse cx="424" cy="226" rx="23" ry="12" transform="rotate(12 424 226)"/>
+    <ellipse cx="428" cy="248" rx="23" ry="12" transform="rotate(12 428 248)"/>
+    <ellipse cx="424" cy="270" rx="23" ry="12" transform="rotate(12 424 270)"/>
+    <ellipse cx="776" cy="226" rx="23" ry="12" transform="rotate(-12 776 226)"/>
+    <ellipse cx="772" cy="248" rx="23" ry="12" transform="rotate(-12 772 248)"/>
+    <ellipse cx="776" cy="270" rx="23" ry="12" transform="rotate(-12 776 270)"/>
+  </g>
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" opacity="0.10"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#scan)"/>
+  <rect x="14" y="14" width="1172" height="647" fill="none" stroke="#ffd23f" stroke-width="10"/>
+  <rect x="34" y="34" width="1132" height="607" fill="none" stroke="#c0392b" stroke-width="4"/>
+  <g font-family="'Courier New',monospace" font-weight="bold">
+    <text x="60" y="112" font-size="42" fill="#7a3b1e" stroke="#ffffff" stroke-width="6" paint-order="stroke">1UP  001250</text>
+    <text x="1140" y="112" font-size="42" text-anchor="end" fill="#c0392b" stroke="#ffffff" stroke-width="6" paint-order="stroke">HI 009900</text>
+    <text x="600" y="140" font-size="62" text-anchor="middle" fill="#c0392b" stroke="#ffffff" stroke-width="11" paint-order="stroke">MOCHI TOWER</text>
+    <text x="600" y="652" font-size="38" text-anchor="middle" fill="#ffffff" stroke="#7a3b1e" stroke-width="7" paint-order="stroke">&#9654; PRESS START</text>
+  </g>
+</svg>
