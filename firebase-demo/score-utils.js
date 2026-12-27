@@ -7,7 +7,8 @@ export const GAME_LABELS = {
   'zombie-wars': 'ゾンビ・ウォーズ',
   'sushi-catch': 'まわるおすしキャッチ',
   'course-race': 'コースづくりレース',
-  snowball: 'ゆきだるまスノーボール'
+  snowball: 'ゆきだるまスノーボール',
+  'mochi-tower': 'もちつみタワー'
 };
 
 export function isNewHighScore(score, previousBest) {
